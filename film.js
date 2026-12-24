@@ -1,5 +1,7 @@
 // The camera work: mist with real depth, light shafts from the moon, soft focus, glow, colour and grain.
 const Film = {};
+// The lanterns nearest to you: position, and how bright each one is. Shared by the air and the water.
+Film.lamps = Array.from({ length: 14 }, () => new THREE.Vector4(0, -50, 0, 0));
 Film.make = (renderer) => {
   const HF = THREE.HalfFloatType, rt = (o = {}) => new THREE.WebGLRenderTarget(4, 4, { type: HF, depthBuffer: false, ...o });
   const full = rt({ depthBuffer: true, samples: 4 }); full.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
@@ -9,12 +11,14 @@ Film.make = (renderer) => {
   const T = (v = null) => ({ value: v });
   const mDown = mat({ t: T(), px: T(new THREE.Vector2()) }, 'uniform sampler2D t;uniform vec2 px;void main(){vec3 c=texture2D(t,u).rgb*4.;c+=texture2D(t,u+px).rgb+texture2D(t,u-px).rgb+texture2D(t,u+vec2(px.x,-px.y)).rgb+texture2D(t,u-vec2(px.x,-px.y)).rgb;gl_FragColor=vec4(min(c/8.,vec3(24.)),1.);}');
   const mUp = mat({ t: T(), b: T(), px: T(new THREE.Vector2()) }, 'uniform sampler2D t,b;uniform vec2 px;void main(){vec3 c=vec3(0.);c+=texture2D(t,u+vec2(-px.x*2.,0.)).rgb+texture2D(t,u+vec2(px.x*2.,0.)).rgb+texture2D(t,u+vec2(0.,px.y*2.)).rgb+texture2D(t,u-vec2(0.,px.y*2.)).rgb;c+=2.*(texture2D(t,u+px).rgb+texture2D(t,u-px).rgb+texture2D(t,u+vec2(px.x,-px.y)).rgb+texture2D(t,u-vec2(px.x,-px.y)).rgb);gl_FragColor=vec4(mix(texture2D(b,u).rgb,c/12.,.62),1.);}');
-  const mAir = mat({ dep: T(full.depthTexture), t: T(), inv: T(new THREE.Matrix4()), eye: T(new THREE.Vector3()), moon: T(K.MOON), sun: T(new THREE.Vector3()), time: K.time, thick: T(1) }, `uniform sampler2D dep,t;uniform mat4 inv;uniform vec3 eye,moon,sun;uniform float time,thick;
+  const mAir = mat({ dep: T(full.depthTexture), t: T(), inv: T(new THREE.Matrix4()), eye: T(new THREE.Vector3()), moon: T(K.MOON), sun: T(new THREE.Vector3()), time: K.time, thick: T(1), lamps: T(Film.lamps), warm: T(1) }, `uniform sampler2D dep,t;uniform vec4 lamps[14];uniform float warm;uniform mat4 inv;uniform vec3 eye,moon,sun;uniform float time,thick;
 float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){float d=texture2D(dep,u).r;vec4 q=inv*vec4(u*2.-1.,d*2.-1.,1.);vec3 w=q.xyz/q.w,r=w-eye;float L=min(length(r),95.);r=normalize(r);
-float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));float T=1.;vec3 S=vec3(0.);float m=max(dot(r,moon),0.);vec3 lit=mix(vec3(.035,.085,.115),vec3(.36,.36,.32),pow(m,5.)*.75);
+float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));float T=1.;vec3 S=vec3(0.);float m=max(dot(r,moon),0.);vec3 lit=mix(vec3(.010,.044,.082),vec3(.30,.33,.33),pow(m,7.)*.8);
 float a=0.;for(int i=0;i<12;i++){float b=L*pow((float(i)+1.)/12.,1.7),s=mix(a,b,j);vec3 p=eye+r*s;float f=n(p*vec3(.16,.42,.16)+vec3(time*.07,0.,time*.03))*.62+n(p*vec3(.45,1.1,.45)-vec3(time*.09,0.,0.))*.38;float den=exp(-max(p.y,0.)*.42)*smoothstep(.34,.78,f)*.075+.0022;float e=exp(-den*thick*(b-a));S+=T*(1.-e)*lit;T*=e;a=b;}
+// Light hanging in the damp air around each lantern, summed exactly along the line of sight.
+for(int i=0;i<14;i++){vec4 l=lamps[i];if(l.w<=0.)continue;vec3 q=eye-l.xyz;float b=dot(r,q),k=1./sqrt(max(dot(q,q)-b*b,.02));float g=k*(atan((L+b)*k)-atan(b*k));S+=vec3(1.,.40,.11)*pow(max(g-.62,0.),1.25)*l.w*.017*warm;}
 vec3 ray=vec3(0.);if(sun.z>0.){vec2 st=(sun.xy-u)/20.;vec2 p=u+st*j;float k=1.;for(int i=0;i<20;i++){vec3 c=texture2D(t,p).rgb;float sk=step(.99999,texture2D(dep,p).r);ray+=max(c-.35,0.)*k*sk;k*=.95;p+=st;}ray*=.011*smoothstep(1.3,0.,length(sun.xy-u));}
 gl_FragColor=vec4(S+ray,T);}`);
   const mEnd = mat({ t: T(full.texture), air: T(air.texture), glow: T(up[0].texture), soft: T(down[0].texture), soft2: T(down[1].texture), dep: T(full.depthTexture), near: T(0.1), far: T(500), focus: T(12), px: T(new THREE.Vector2()), time: K.time, dark: T(1), lens: T(1) }, `uniform sampler2D t,air,glow,soft,soft2,dep;uniform float near,far,focus,time,dark,lens;uniform vec2 px;
@@ -26,7 +30,7 @@ if(c>.01){vec3 b=vec3(0.);float g=h(gl_FragCoord.xy)*6.28,w=0.;for(int i=0;i<10;
 vec4 a=vec4(0.);for(int i=0;i<4;i++){vec2 o=vec2(float(i&1)-.5,float(i>>1)-.5)*px*3.;a+=texture2D(air,u+o)*.25;}col=col*a.a+a.rgb;
 col=mix(col,texture2D(glow,u).rgb,.17)+max(texture2D(glow,u).rgb-.16,0.)*.34;
 vec2 v=(u-.5)*vec2(1.05,1.);col*=1.-smoothstep(.22,.92,length(v))*.72;col*=1.22*dark;
-col=film(col);float l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,.88);col=mix(col*vec3(.80,1.,1.12),col*vec3(1.07,1.,.9),smoothstep(.08,.62,l));col=mix(col,col*col*(3.-2.*col),.42);col+=vec3(.004,.009,.014)*(1.-l);
+col=film(col);float l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,1.06);col=mix(col*vec3(.74,.98,1.16),col*vec3(1.08,1.,.88),smoothstep(.08,.62,l));col=mix(col,col*col*(3.-2.*col),.55);col+=vec3(.004,.009,.014)*(1.-l);
 col=pow(max(col,0.),vec3(1./2.2));col+=(h(gl_FragCoord.xy+fract(time)*61.)-.5)*.026;gl_FragColor=vec4(col,1.);}`);
   const go = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(stage, cam); }, v = new THREE.Vector3(), M = new THREE.Matrix4();
   return {

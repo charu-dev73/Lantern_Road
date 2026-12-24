@@ -41,7 +41,7 @@ Memories.pen = (g) => {
   }; return P;
 };
 
-Memories.make = (scene, water, deck) => {
+Memories.make = (scene, water, deck, chime) => {
   const smooth = (a, b, x) => { const v = Math.min(1, Math.max(0, (x - a) / (b - a))); return v * v * (3 - 2 * v); }, bell = (a, b, c, d, x) => smooth(a, b, x) * (1 - smooth(c, d, x));
   const card = (w, h, px, wave, draw) => {
     const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c), pen = Memories.pen(g); tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
@@ -55,7 +55,7 @@ float d=n(u*vec2(26.,30.)+vec2(0.,-time*.7))*.65+n(u*90.+time*.3)*.35,s=smoothst
   const pair = card(3.6, 3.0, 768, 0, (P, g, ph) => { P.grown(-0.27, 1.95, ph, true, -1); P.grown(0.27, 2.12, ph + 0.5, false, 0.8); P.umbrella(0.02, 2.2, 0.92, 0.07); });
   // In the water: the same umbrella. One card holds the one who stays, the other the one who goes.
   const both = card(3.6, 3.0, 768, 1, (P, g, ph) => { P.grown(0.27, 2.12, ph, false, 0.8); P.umbrella(0.02, 2.2, 0.92, 0.07); }), them = card(3.6, 3.0, 768, 1, (P, g, ph) => { P.grown(-0.27, 1.95, ph, true, -1); });
-  let run = -1, foot = 0, sighed = false; const v = new THREE.Vector3(), up = new THREE.Vector3(), side = new THREE.Vector3(), down = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4();
+  const heard = {}, once = (k, on) => { if (on && !heard[k]) { heard[k] = true; chime(); } }; let run = -1, foot = 0, sighed = false; const v = new THREE.Vector3(), up = new THREE.Vector3(), side = new THREE.Vector3(), down = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4();
   // The reflections lie flat on the water, always just beside you.
   const settle = (camera) => { camera.getWorldDirection(up); up.y = 0; up.normalize(); side.crossVectors(up, Y).normalize(); down.set(camera.aspect < 1 ? -0.1 : -0.12, -0.36, 0.5).unproject(camera).sub(camera.position).normalize(); if (down.y > -0.05) return; v.copy(camera.position).addScaledVector(down, -camera.position.y / down.y); M.makeBasis(side, up, Y); [both.m, them.m].forEach((o, i) => { o.quaternion.setFromRotationMatrix(M); o.scale.set(...(camera.aspect < 1 ? [0.5, 0.74, 1] : [0.6, 0.88, 1])); o.position.set(v.x, 0.03 + i * 0.004, v.z); }); };
   return {
@@ -64,12 +64,13 @@ float d=n(u*vec2(26.,30.)+vec2(0.,-time*.7))*.65+n(u*90.+time*.3)*.35,s=smoothst
       // 1. Two children race over the water, one with a lantern, one trying to catch her.
       const near = lit && way > 0.012 && way < 0.1; if (!near) run = -1; else run = run < 0 ? 0 : run + dt; const loop = run < 0 ? -1 : (run % 11.5) / 8.2;
       if (loop >= 0 && loop <= 1) { const x = -7.6 + 14.4 * loop, z = camera.position.z - 10.5 - 2.6 * loop; kids.m.position.set(x, 1.13, z); kids.m.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) * 0.8; kids.show(bell(0, 0.1, 0.84, 1, loop) * (1 - smooth(0.072, 0.1, way)), t * 8.6); foot -= dt; if (foot < 0) { foot = 0.36; water.drop(x + (Math.random() < 0.5 ? 0.8 : -0.9), z + 0.1, 0.75); } } else kids.show(0);
+      once('kids', loop > 0.04); if (way < 0.005 && !lit) for (const k in heard) delete heard[k];
       // 2. Grown, crossing the bridge under one umbrella.
-      const b = lit ? bell(0.07, 0.1, 0.15, 0.185, way) : 0, bx = -2.3 + 3.6 * smooth(0.06, 0.19, way) + Math.sin(t * 0.09) * 0.25; pair.m.position.set(bx, deck(bx) + 1.62, -1.05); pair.m.rotation.y = Math.atan2(camera.position.x - bx, camera.position.z + 1.05) * 0.7; pair.show(b, t * 1.5);
+      const b = lit ? bell(0.07, 0.1, 0.15, 0.185, way) : 0, bx = -2.3 + 3.6 * smooth(0.06, 0.19, way) + Math.sin(t * 0.09) * 0.25; pair.m.position.set(bx, deck(bx) + 1.62, -1.05); pair.m.rotation.y = Math.atan2(camera.position.x - bx, camera.position.z + 1.05) * 0.7; pair.show(b, t * 1.5); once('bridge', b > 0.3);
       // 3. Two reflections beside the boat. Then one.
       if (way > 0.42 && way < 0.6) settle(camera);
       const f = lit ? bell(0.435, 0.475, 0.545, 0.585, way) : 0, g = lit ? bell(0.435, 0.475, 0.5, 0.522, way) : 0; both.show(f, t * 0.5); them.show(g, t * 0.5 + 1);
-      if (way > 0.505 && way < 0.55 && !sighed && lit) { sighed = true; v.copy(them.m.position).addScaledVector(side, 0.3); [0, 260, 620].forEach((d, i) => setTimeout(() => water.drop(v.x, v.z, 1.1 - i * 0.3), d)); } if (way < 0.47) sighed = false;
+      if (way > 0.505 && way < 0.55 && !sighed && lit) { sighed = true; once('water', true); v.copy(them.m.position).addScaledVector(side, 0.3); [0, 260, 620].forEach((d, i) => setTimeout(() => water.drop(v.x, v.z, 1.1 - i * 0.3), d)); } if (way < 0.47) sighed = false;
     }
   };
 };

@@ -46,5 +46,7 @@ Heart.make = (scene, boat) => {
     if (wish.visible && me.let < 0) { to.copy(camera.position).addScaledVector(dir, 2.15); to.y -= 0.1; const e = smooth(0, 1, me.h); wish.position.lerpVectors(from, to, e); wish.position.y += Math.sin(e * 3.14) * 0.12 + Math.sin(t * 1.3) * 0.012 * e; wish.scale.setScalar(0.34 + 0.2 * e); wsilk.color.setScalar(1 + 0.12 * e); }
     wish.rotation.y = Math.atan2(camera.position.x - wish.position.x, camera.position.z - wish.position.z); me.dist = wish.position.distanceTo(camera.position);
   };
+  me.chime = () => sound.memory();
+  me.lights = (list, camera) => { if (wish.visible) { const p = wish.position; list.push([p.x, p.y, p.z, 0.9, p.distanceToSquared(camera.position)]); } };
   return me;
 };

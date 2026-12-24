@@ -2,7 +2,7 @@
 const Sound = {};
 Sound.make = () => {
   let ctx = null, master, music, water, on = true, now = null, timer = 0;
-  const level = 0.85, get = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).catch(() => null), files = { road: get('music.mp3'), rising: get('rising.mp3') }, ready = {};
+  const level = 0.85, get = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).catch(() => null), files = { road: get('music.mp3'), rising: get('rising.mp3'), motif: get('motif.mp3') }, ready = {};
   const ramp = (g, v, s) => { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + s); };
   const stop = (fade) => { clearTimeout(timer); if (!now) return; const n = now; now = null; n.s.onended = null; ramp(n.g, 0, fade); n.s.stop(ctx.currentTime + fade + 0.1); };
   // When a piece ends there is a breath of water, then the road's melody again.
@@ -18,6 +18,8 @@ Sound.make = () => {
       document.addEventListener('visibilitychange', () => { if (document.hidden) ctx.suspend(); else ctx.resume(); });
     },
     toggle(v) { on = v; if (ctx) ramp(master, v ? level : 0, 0.6); },
+    // A four-note phrase that belongs to the person you are walking to. It answers every memory.
+    async memory() { if (!ctx) return; const b = await ready.motif; if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = 0.75; s.connect(g).connect(master); s.start(ctx.currentTime + 0.4); ramp(music, 0.4, 0.8); clearTimeout(this.duck); this.duck = setTimeout(() => ramp(music, 1, 3), 5200); },
     // Letting go: the music leaves with the lantern. Only water stays.
     release() { if (!ctx) return; play.turn = null; stop(2.2); ramp(water, 0.6, 3); },
     // Then everyone else's lanterns.

@@ -22,9 +22,9 @@
     [-7.4, 7.4].forEach((x) => { lamps.push(G.lantern(scene, x, deck(x) + 0.75, -0.95, 0.62, 0.55)); });
     lamps.push(G.lantern(scene, -10.4, 5.2, 12.6, 0.8, 1), G.lantern(scene, 11.2, 4.6, 8.2, 0.7, 0.9));
 
-    scene.add(new THREE.HemisphereLight('#5f8ea6', '#142f2a', 0.95));
+    scene.add(new THREE.HemisphereLight('#5f8ea6', '#0e2622', 0.72));
     const front = new THREE.DirectionalLight('#7fb0c8', 0.42); front.position.set(12, 16, 30); scene.add(front);
-    const moon = new THREE.DirectionalLight('#cfe2ea', 2.3); moon.position.copy(K.MOON).multiplyScalar(60).add(new THREE.Vector3(0, 12, -8)); moon.target.position.set(0, 0, -8); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -32, right: 32, top: 34, bottom: -34, near: 5, far: 130 }); moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.05; scene.add(moon, moon.target);
+    const moon = new THREE.DirectionalLight('#c4dcf0', 3.1); moon.position.copy(K.MOON).multiplyScalar(60).add(new THREE.Vector3(0, 12, -8)); moon.target.position.set(0, 0, -8); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -32, right: 32, top: 34, bottom: -34, near: 5, far: 130 }); moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.05; scene.add(moon, moon.target);
     const warm = (x, y, z, i, r) => { const l = new THREE.PointLight('#ff9445', i, r, 1.7); l.position.set(x, y, z); scene.add(l); return l; };
     const fires = [warm(px, 4.1, pz, 27, 20), warm(rot(-3, 3.4)[0], 5, rot(-3, 3.4)[1] + 0.6, 24, 16), warm(-7.4, 3.6, -0.4, 13, 10), warm(7.4, 3.6, -0.4, 13, 10), warm(-10.2, 4.2, 12.9, 16, 11)];
 
@@ -42,7 +42,7 @@
 
     const sky2 = Film.lanterns(scene, small ? 420 : 900), ember = new THREE.HemisphereLight('#ff9a50', '#3a1a0a', 0); scene.add(ember); const film = Film.make(renderer), lines = [...document.querySelectorAll('section:not(.open) p')];
     const water = Water.make(renderer, scene, camera);
-    const past = Memories.make(scene, water, deck);
+    const past = Memories.make(scene, water, deck, heart.chime);
     water.under = [fish, friend.man, ...past.flat]; // hidden from the mirror: look for the friend's reflection
     water.above = scene.children.filter((o) => o !== land && o !== fish && o !== lotus && o !== water.mesh && !o.isLight);
 
@@ -62,10 +62,11 @@
 
     // Touch the water: moving leaves small ripples, pressing leaves a big one.
     const ray = new THREE.Raycaster(), flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), last = new THREE.Vector3(99, 0, 99);
-    function touch(e, power, gap) { ray.setFromCamera({ x: e.clientX / W * 2 - 1, y: 1 - e.clientY / H * 2 }, camera); if (!ray.ray.intersectPlane(flat, hit) || hit.distanceTo(camera.position) > 42 || K.bank(hit.x, hit.z) > 0 || hit.distanceTo(last) < gap) return; last.copy(hit); water.drop(hit.x, hit.z, power); }
+    function touch(e, power, gap) { ray.setFromCamera({ x: e.clientX / W * 2 - 1, y: 1 - e.clientY / H * 2 }, camera); if (!ray.ray.intersectPlane(flat, hit) || hit.distanceTo(camera.position) > 42 || K.bank(hit.x, hit.z) > 0 || hit.distanceTo(last) < gap) return; last.copy(hit); water.drop(hit.x, hit.z, power); fish.userData.scare(hit.x, hit.z); }
     addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; touch(e, 0.5, 0.75); }, { passive: true });
     addEventListener('pointerdown', (e) => { [0, 160, 340].forEach((t, i) => setTimeout(() => touch(e, 1.5 - i * 0.4, 0), t)); });
 
+    const prow = { x: 0, z: 0, run: 0, side: 1 }, near14 = [], lampAt = new THREE.Vector3();
     const goal = () => { const m = document.documentElement.scrollHeight - innerHeight; return m > 0 ? Math.min(1, scrollY / m) : 0; };
     function frame(t, dt) {
       K.time.value = t; const ease = 1 - Math.exp(-dt * 2.1); p += (goal() - p) * ease; sx += (mx - sx) * ease; sy += (my - sy) * ease;
@@ -83,6 +84,11 @@
       const rise = heart.rise; sky2.visible = rise > 0; sky2.material.uniforms.rise.value = Math.max(rise, 0) ; sky2.material.uniforms.from.value.set(-1.6, 0, -26.5); friend.man.visible = gone < 0.55; friend.shade.visible = gone < 0.55; ember.color.setRGB(1, 0.5, 0.2); ember.intensity = rise * 0.7;
       const f = film.look; const fi = Math.min(5, Math.floor(way * 6)), ff = way * 6 - fi; f.focus.value = sharp[fi] + (sharp[fi + 1] - sharp[fi]) * smooth(0, 1, ff); f.lens.value = 0.72 - 0.4 * gone; f.dark.value = 1.32 * heart.world; if (way > 0.9 && heart.let >= 0) { const u = smooth(8, 12, t - heart.let); f.focus.value = heart.dist + (45 - heart.dist) * u; } else f.focus.value += (2.2 - f.focus.value) * smooth(0.1, 0.9, heart.h); film.mist.value = 1 - 0.55 * near - 0.45 * gone;
       lines.forEach((l) => { const b = l.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - H * 0.5) / H; l.style.opacity = Math.min(1, Math.max(0, 1.9 - d * 4.4)); });
+      // Hand the air and the water the lanterns that matter from here.
+      { const n = Film.lamps; let i = 0; const put = (o, w, up) => { o.getWorldPosition(lampAt); lampAt.y += up; near14.push([lampAt.x, lampAt.y, lampAt.z, w, lampAt.distanceToSquared(camera.position)]); }; near14.length = 0; lamps.forEach((l) => { const own = l === boat.lamp; put(l.children[0], own ? 0.5 * heart.flame : 0.95 + 1.5 * smooth(0.5, 0.78, way) * (1 - smooth(0.9, 1, way)), 0); }); river.forEach((o) => put(o, 0.42, 0.22)); heart.lights(near14, camera); near14.sort((a, b) => a[4] / a[3] - b[4] / b[3]); for (; i < 14; i++) { const a = near14[i]; if (a && a[3] > 0.01) n[i].set(a[0], a[1], a[2], a[3]); else n[i].set(0, -50, 0, 0); } }
+      water.boat(B.position.x, B.position.z, h, dt);
+      // Every stretch of water the prow crosses sends a ring out ahead of the boat.
+      { const d = Math.hypot(B.position.x - prow.x, B.position.z - prow.z); prow.x = B.position.x; prow.z = B.position.z; if (d < 3) prow.run += d; if (prow.run > 0.62) { prow.run = 0; prow.side = -prow.side; const c = Math.cos(h) * prow.side * 0.34, s = Math.sin(h) * prow.side * 0.34; water.drop(B.position.x + Math.sin(h) * 4.75 + c, B.position.z - Math.cos(h) * 4.75 + s, 1.15); } }
       water.render(); film.render(scene, camera); renderer.shadowMap.autoUpdate = false;
     }
     window.LanternRoad = { heart, frame, jump(v) { p = v; }, stop: false };
