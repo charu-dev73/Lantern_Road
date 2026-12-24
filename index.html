@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lantern Road</title>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-label="A moonlit garden pond with a stone bridge, a lantern-lit pavilion, lotus flowers and goldfish" role="img"></canvas>
+<div class="veil" id="veil"></div>
+<main>
+  <section class="open"><p class="seal" lang="zh-Hant" aria-hidden="true">燈路</p><h1>The Lantern Road</h1><p>Scroll slowly. Touch the water.</p></section>
+  <section><p>The road home is longer at night.</p></section>
+  <section><p>Someone has left the lamps burning.</p></section>
+  <section><p>Be still a moment.</p></section>
+  <section><p>Stay as long as you like.</p></section>
+</main>
+<p class="fail" id="fail" hidden>This place needs 3D graphics (WebGL2), and this browser has them switched off. Try the newest Chrome, Safari or Firefox.</p>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="kit.js"></script>
+<script src="water.js"></script>
+<script src="garden.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

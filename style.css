@@ -1,0 +1,19 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html{background:#12323f}
+body{margin:0;color:#fdf6e6;font:18px/1.7 'Gowun Batang',Georgia,serif;overflow-x:clip}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block}
+.veil{position:fixed;inset:0;background:#cfdcd6;pointer-events:none;transition:opacity 3.4s ease;z-index:3}
+.veil.gone{opacity:0}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(4,18,28,.5) 100%);z-index:1}
+main{position:relative;z-index:2;pointer-events:none}
+section{height:150vh;padding:0 clamp(22px,7vw,120px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+section:not(.open) p{position:relative}
+section:not(.open) p::before{content:'';position:absolute;inset:-70px -110px;z-index:-1;background:radial-gradient(closest-side,rgba(4,24,36,.62),transparent)}
+section p{font-size:clamp(23px,2.7vw,38px);line-height:1.45;max-width:15em;margin:0;text-shadow:0 2px 26px rgba(4,22,34,.85),0 0 4px rgba(4,22,34,.5)}
+.open{height:100vh;justify-content:flex-end;padding-bottom:8vh}
+.open h1{font-weight:400;font-size:clamp(38px,6vw,86px);line-height:1.05;margin:0 0 10px;text-shadow:0 2px 34px rgba(4,22,34,.8)}
+.open p{font-size:clamp(17px,1.5vw,21px)}
+.open .seal{font:clamp(30px,3.4vw,48px)/1 'Ma Shan Zheng','Kaiti TC','STKaiti',serif;writing-mode:vertical-rl;background:#a5301f;color:#fdf1da;padding:12px 8px;margin:0 0 20px;text-shadow:none}
+.fail{position:fixed;inset:auto 0 40% 0;text-align:center;padding:0 24px;z-index:4}
+.fail[hidden]{display:none}
