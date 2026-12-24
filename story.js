@@ -69,7 +69,7 @@ Story.friend = (scene, M) => {
   const run = [0]; for (let i = 1; i <= 200; i++) { const p = form((i - 1) / 200), n = form(i / 200); run.push(run[i - 1] + Math.hypot(p[0] - n[0], (p[1] + p[2]) / 2 - (n[1] + n[2]) / 2)); } const along = (u) => run[Math.round(u * 200)] / run[200];
   const pleat = (a, y) => { const w = a + (0.3 - y) * 1.1; return Math.sin(w * 8 + Math.sin(w * 2) * 1.8) * 0.55 + Math.sin(w * 15 + 1.3) * 0.3 + Math.sin(w * 4 + 0.6) * 0.35; };
   const gown = (grow, sink, shade) => skin(120, 260, (u, v) => { const a = v * 6.2832 - Math.PI / 2, [y, rx, rz, cz] = form(u), f = step(0.33, 0.03, y), up = step(0.32, 0.46, y), s = pleat(a, y), drape = Math.sin(y * 46 + Math.abs(Math.cos(a)) * 5) * 0.013 * up * (1 - step(0.6, 0.68, y)) + Math.sin(a * 9 + y * 24 + Math.sin(a * 3) * 2) * 0.011 * up, k = 1 + (grow ? mix(-0.06, grow, step(0.09, 0.02, y)) : 0) + s * 0.09 * f + drape, lift = s * 0.03 * step(0.2, 0.03, y) + 0.024 * step(0.05, 0, y) - sink; return [Math.cos(a) * rx * k, Math.max(0.003, y + lift), cz + Math.sin(a) * rz * k, shade * (0.76 + 0.26 * s * f + drape * 9), along(u)]; });
-  add(gown(0, 0, 0.98), fabric({ map: cloth, color: '#8fb4c0', emissive: '#a9dcec', emissiveMap: cloth, emissiveIntensity: 0.3 }));
+  add(gown(0, 0, 0.98), fabric({ map: cloth, color: '#8fb4c0', emissive: '#a9dcec', emissiveMap: cloth, emissiveIntensity: 0.11 }));
   add(gown(0.05, 0.016, 0.62), fabric({ color: '#dfe5dc' })); // moon-white under robe, showing past the hem
 
   // Collar layers, sash, and a jade pendant with a tassel.
@@ -82,7 +82,7 @@ Story.friend = (scene, M) => {
     const c = new THREE.CatmullRomCurve3([[0.14, 0.632, 0.012], [0.188, 0.54, 0.0], [0.203, 0.43, -0.05], [0.178, 0.36, -0.17], [0.13, 0.33, -0.31]].map(([x, y, z]) => new THREE.Vector3(s * x, y, z)));
     const sleeve = (size, drop, tone) => skin(60, 60, (u, v) => { const o = c.getPoint(u), a = v * 6.2832 + 1.57, low = Math.max(0, -Math.sin(a)), D = drop * Math.pow(step(0.1, 1, u), 1.15), p = Math.sin(u * 21 + low * 4) * 0.6 + Math.sin(u * 37 + 1) * 0.3, r = size * (1 + 0.15 * u), y = o.y + Math.sin(a) * r - Math.pow(low, 0.8) * D; return [o.x + s * Math.cos(a) * r * (0.95 - 0.5 * low * u) + s * p * low * u * 0.016, Math.max(0.018 + 0.008 * p * u, y), o.z + Math.cos(a) * r * 0.42 + low * u * 0.1 + p * low * u * 0.026, tone * (0.84 + 0.2 * p * (0.25 + low * u)), 0.05 + u * 0.32 + low * u * 0.6]; });
     const wind = 'float k=max(0.,.34-position.y);transformed.z+=(sin(time*.9+position.x*8.)*.06+.03*sin(time*1.7+position.y*9.))*k;transformed.x+=sin(time*.7+position.z*6.)*.035*k;';
-    add(sleeve(0.052, 0.29, 1), fabric({ map: cloth, color: '#8fb4c0', emissive: '#a9dcec', emissiveMap: cloth, emissiveIntensity: 0.3 }, wind)); add(sleeve(0.044, 0.2, 0.75), fabric({ color: '#e4e8df' }, wind));
+    add(sleeve(0.052, 0.29, 1), fabric({ map: cloth, color: '#8fb4c0', emissive: '#a9dcec', emissiveMap: cloth, emissiveIntensity: 0.11 }, wind)); add(sleeve(0.044, 0.2, 0.75), fabric({ color: '#e4e8df' }, wind));
     small.add(new THREE.SphereGeometry(1, 16, 12), '#d8b7a0', s * 0.118, 0.318, -0.345, 0.25, s * 0.2, 0, 0.018, 0.011, 0.034); for (let i = 0; i < 4; i++) small.add(new THREE.CapsuleGeometry(0.0046, 0.034, 3, 8), '#d8b7a0', s * (0.106 + i * 0.0085), 0.311, -0.383 + Math.abs(i - 1.4) * 0.004, 1.42, 0, 0);
   });
 

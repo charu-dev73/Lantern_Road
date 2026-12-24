@@ -1,8 +1,8 @@
 // Shared helpers: seeded random, the shape of the ground, and a merger that turns many small parts into one mesh.
 const K = {};
 K.seed = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-K.FOG = new THREE.Color('#4a7d8c');
-K.DENS = 0.0135;
+K.FOG = new THREE.Color('#1f4350');
+K.DENS = 0.0125;
 K.MOON = new THREE.Vector3(-0.2, 0.3, -1).normalize();
 K.time = { value: 0 };
 
@@ -38,7 +38,7 @@ K.Batch = class {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide, ...opt }));
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide, ...opt })); if (typeof Film !== 'undefined') Film.weather(m.material);
     m.castShadow = m.receiveShadow = true;
     return m;
   }

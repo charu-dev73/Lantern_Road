@@ -35,11 +35,11 @@ void main(){
   // Fish mark themselves with a low alpha: they swim near the surface, so less water covers them.
   float path=mix(min(depth,.3),depth,smoothstep(.3,.95,seen.a))/max(.28,V.y);
   vec3 keep=exp(-path*vec3(.62,.2,.19));
-  vec3 jade=vec3(.045,.30,.27),deep=vec3(.008,.085,.135);
+  vec3 jade=vec3(.012,.085,.082),deep=vec3(.002,.020,.034);
   vec3 body=mix(jade,deep,smoothstep(.25,2.9,depth))*(.62+.5*c)+jade*max(crest,0.)*.5;
   vec3 col=mix(sub*keep*1.35+body*(1.-keep),refl,fres);
   vec3 R=reflect(-V,n);float m=max(dot(R,moon),0.);
-  col+=vec3(1.,.93,.76)*(pow(m,900.)*3.5+pow(m,120.)*.2+pow(m,18.)*.02);
+  col+=vec3(1.,.93,.76)*(pow(m,1400.)*7.+pow(m,160.)*.22+pow(m,18.)*.008);
   float sparkle=pow(max(sl(p*.9+t*.05).x*sl(p*.7-t*.04).y,0.),2.)*smoothstep(40.,6.,dist);col+=refl*sparkle*.8;
   col=mix(col,sub,smoothstep(.13,.02,depth)*.75);
   col=mix(fogC,col,exp(-dens*dens*dist*dist));
