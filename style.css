@@ -15,5 +15,6 @@ section p{font-size:clamp(23px,2.7vw,38px);line-height:1.45;max-width:15em;margi
 .open h1{font-weight:400;font-size:clamp(38px,6vw,86px);line-height:1.05;margin:0 0 10px;text-shadow:0 2px 34px rgba(4,22,34,.8)}
 .open p{font-size:clamp(17px,1.5vw,21px)}
 .open .seal{font:clamp(30px,3.4vw,48px)/1 'Ma Shan Zheng','Kaiti TC','STKaiti',serif;writing-mode:vertical-rl;background:#a5301f;color:#fdf1da;padding:12px 8px;margin:0 0 20px;text-shadow:none}
+.last{justify-content:flex-end;padding-bottom:30vh}
 .fail{position:fixed;inset:auto 0 40% 0;text-align:center;padding:0 24px;z-index:4}
 .fail[hidden]{display:none}

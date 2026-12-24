@@ -26,7 +26,7 @@
     const front = new THREE.DirectionalLight('#8fc0d0', 0.75); front.position.set(12, 16, 30); scene.add(front);
     const moon = new THREE.DirectionalLight('#ffe2b4', 2.1); moon.position.copy(K.MOON).multiplyScalar(60).add(new THREE.Vector3(0, 12, -8)); moon.target.position.set(0, 0, -8); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -32, right: 32, top: 34, bottom: -34, near: 5, far: 130 }); moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.05; scene.add(moon, moon.target);
     const warm = (x, y, z, i, r) => { const l = new THREE.PointLight('#ff9445', i, r, 1.7); l.position.set(x, y, z); scene.add(l); return l; };
-    const fires = [warm(px, 4.1, pz, 46, 20), warm(rot(-3, 3.4)[0], 5, rot(-3, 3.4)[1] + 0.6, 24, 16), warm(-7.4, 3.6, -0.4, 13, 10), warm(7.4, 3.6, -0.4, 13, 10), warm(-10.2, 4.2, 12.9, 16, 11)];
+    const fires = [warm(px, 4.1, pz, 27, 20), warm(rot(-3, 3.4)[0], 5, rot(-3, 3.4)[1] + 0.6, 24, 16), warm(-7.4, 3.6, -0.4, 13, 10), warm(7.4, 3.6, -0.4, 13, 10), warm(-10.2, 4.2, 12.9, 16, 11)];
 
     // Drifting mist, low over the water and between the hills.
     const mist = [], mq = K.seed(70);
@@ -37,17 +37,22 @@
     const petals = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ color: '#f7a9ba', emissive: '#c9607c', emissiveIntensity: 0.35, side: THREE.DoubleSide }), fall), pd = Array.from({ length: fall }, () => [(mq() - 0.5) * 26, mq() * 9, 24 - mq() * 50, mq() * 6.28, 0.16 + mq() * 0.2]), pO = new THREE.Object3D(); petals.frustumCulled = false; scene.add(petals);
     const flies = Array.from({ length: 34 }, () => { const s = K.glow('#ffe08a', 0.32, 0.9); s.userData = { x: (mq() > 0.5 ? 1 : -1) * (7 + mq() * 8), y: 0.6 + mq() * 2.6, z: 20 - mq() * 44, o: mq() * 6.28 }; scene.add(s); return s; });
 
+    const M = new THREE.Matrix4().compose(new THREE.Vector3(px, 0.75, pz), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -0.32, 0)), new THREE.Vector3(1.12, 1.12, 1.12));
+    const boat = Story.boat(scene), friend = Story.friend(scene, M); lamps.push(boat.lamp); fires.push(boat.fire);
+
     const water = Water.make(renderer, scene, camera);
-    water.under = [fish];
+    water.under = [fish, friend.man]; // hidden from the mirror: look for the friend's reflection
     water.above = scene.children.filter((o) => o !== land && o !== fish && o !== lotus && o !== water.mesh && !o.isLight);
 
     // The path of the view. Each stop: where you are, and what you look at.
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
-    const eye = new THREE.CatmullRomCurve3([V(0.6, 2.7, 24.5), V(-0.6, 1.25, 11.5), V(0.2, 1.35, -1.5), V(-2.2, 2.1, -8.2), V(-2.0, 3.3, -9.6), V(-4.6, 2.5, -7.4)], false, 'centripetal');
-    const look = new THREE.CatmullRomCurve3([V(0.4, 3.4, -8), V(0.4, 2.3, -10), V(3.4, 3.2, -21), V(1.6, 0.6, -19), V(-1.6, -0.6, -13.8), V(3.6, 4.3, -24)], false, 'centripetal');
-    let quality = 1, p = 0, mx = 0, my = 0, sx = 0, sy = 0, W = 0, H = 0;
+    const eye = new THREE.CatmullRomCurve3([V(0.6, 2.05, 24.5), V(0.1, 1.75, 11.5), V(0.1, 1.7, -1), V(-0.7, 1.95, -9.6), V(0.4, 1.95, -13), V(3.3, 2.45, -14.9)], false, 'centripetal');
+    const look = new THREE.CatmullRomCurve3([V(0.4, 3.2, -8), V(0.4, 2.4, -10), V(3.4, 3, -21), V(-2.7, -0.7, -13.4), V(3.6, 3, -21), V(4.95, 1.72, -20.6)], false, 'centripetal');
+    const turn = [0, 0, 0, 0.45, 1.1, 1.89], smooth = (a, b, x) => { const v = Math.min(1, Math.max(0, (x - a) / (b - a))); return v * v * (3 - 2 * v); };
+    const heading = (v) => { const i = Math.min(4, Math.floor(v * 5)), f = v * 5 - i; return turn[i] + (turn[i + 1] - turn[i]) * f * f * (3 - 2 * f); };
+    let quality = 1, p = 0, mx = 0, my = 0, lens = 46, sx = 0, sy = 0, W = 0, H = 0;
     const target = new THREE.Vector3();
-    function size() { W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75) * quality; renderer.setPixelRatio(d); renderer.setSize(W, H, false); camera.aspect = W / H; camera.fov = W < H ? 62 : 46; camera.updateProjectionMatrix(); water.size(W * d, H * d, small ? 0.5 : 0.62); }
+    function size() { W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75) * quality; renderer.setPixelRatio(d); renderer.setSize(W, H, false); camera.aspect = W / H; lens = W < H ? 62 : 46; water.size(W * d, H * d, small ? 0.5 : 0.62); }
     addEventListener('resize', size); size();
 
     // Touch the water: moving leaves small ripples, pressing leaves a big one.
@@ -59,11 +64,13 @@
     const goal = () => { const m = document.documentElement.scrollHeight - innerHeight; return m > 0 ? Math.min(1, scrollY / m) : 0; };
     function frame(t, dt) {
       K.time.value = t; const ease = 1 - Math.exp(-dt * 2.1); p += (goal() - p) * ease; sx += (mx - sx) * ease; sy += (my - sy) * ease;
-      eye.getPoint(p, camera.position); look.getPoint(p, target);
+      const way = Math.min(1, p / 0.94), rock = calm ? 0 : 1; eye.getPoint(way, camera.position); look.getPoint(way, target); friend.step(t);
+      const near = smooth(0.82, 1, way), tall = W < H ? near : 0; camera.fov = lens - 14 * near + 4 * tall; target.x += 0.62 * tall; target.z += 0.2 * tall; camera.updateProjectionMatrix();
+      const h = heading(way), B = boat.group; B.position.set(camera.position.x, Math.sin(t * 0.9) * 0.025 * rock, camera.position.z); B.rotation.set(Math.sin(t * 0.7) * 0.012 * rock, -h, Math.sin(t * 0.55) * 0.02 * rock, 'YXZ');
       const k = calm ? 0 : 1; camera.position.x += sx * 0.55 * k + Math.sin(t * 0.21) * 0.1 * k; camera.position.y += -sy * 0.22 * k + Math.sin(t * 0.33) * 0.05 * k; camera.lookAt(target.x + sx * 0.5 * k, target.y - sy * 0.25 * k, target.z); camera.updateMatrixWorld();
       sky.position.copy(camera.position); hills.position.x = camera.position.x * 0.35; fish.userData.step(t);
       lamps.forEach((l, i) => { l.rotation.z = Math.sin(t * 0.9 + i * 1.7) * 0.075; l.rotation.x = Math.sin(t * 0.7 + i) * 0.05; }); fires.forEach((f, i) => { f.userData.b ??= f.intensity; f.intensity = f.userData.b * (0.93 + 0.05 * Math.sin(t * 7 + i * 3) + 0.04 * Math.sin(t * 13 + i)); });
-      river.forEach((o) => { const u = o.userData; o.position.set(u.x + Math.sin(t * 0.12 + u.o) * 0.9, 0.02 + Math.sin(t * 1.1 + u.o) * 0.018, u.z + Math.cos(t * 0.09 + u.o) * 0.7); o.rotation.y = t * 0.08 + u.o; });
+      river.forEach((o) => { const u = o.userData; o.position.set(u.x + Math.sin(t * 0.12 + u.o) * 0.9, 0.02 + Math.sin(t * 1.1 + u.o) * 0.018, u.z + Math.cos(t * 0.09 + u.o) * 0.7); [0, 1.6, 3.2, 4.4].forEach((k) => { const bx = B.position.x + Math.sin(h) * k, bz = B.position.z - Math.cos(h) * k, dx = o.position.x - bx, dz = o.position.z - bz, d = Math.hypot(dx, dz) || 1; if (d < 1.5) { o.position.x += dx / d * (1.5 - d); o.position.z += dz / d * (1.5 - d); } }); o.rotation.y = t * 0.08 + u.o; });
       mist.forEach((s) => { const u = s.userData; s.position.x = ((u.x + t * u.v + u.w) % (u.w * 2) + u.w * 2) % (u.w * 2) - u.w; });
       pd.forEach((a, i) => { const y = ((a[1] - t * a[4]) % 9 + 9) % 9; pO.position.set(a[0] + Math.sin(t * 0.5 + a[3]) * 1.1 + t * 0.05 % 4, y + 0.03, a[2] + Math.cos(t * 0.4 + a[3]) * 0.7); pO.rotation.set(t * 0.7 + a[3], t * 0.5, a[3]); pO.updateMatrix(); petals.setMatrixAt(i, pO.matrix); }); petals.instanceMatrix.needsUpdate = true;
       flies.forEach((s) => { const u = s.userData; s.position.set(u.x + Math.sin(t * 0.35 + u.o) * 1.2, u.y + Math.sin(t * 0.6 + u.o * 2) * 0.4, u.z + Math.cos(t * 0.28 + u.o) * 1.1); s.material.opacity = Math.max(0, Math.sin(t * 1.1 + u.o * 3)) * 0.9; });
