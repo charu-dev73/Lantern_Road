@@ -5,16 +5,35 @@ body{margin:0;color:#fdf6e6;font:18px/1.7 'Gowun Batang',Georgia,serif;overflow-
 #world{position:fixed;inset:0;width:100%;height:100%;display:block}
 .veil{position:fixed;inset:0;background:#04090d;pointer-events:none;transition:opacity 3.4s ease;z-index:3}
 .veil.gone{opacity:0}
-main{position:relative;z-index:2;pointer-events:none}
-section{height:150vh;padding:0 clamp(22px,7vw,120px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-section:not(.open) p{position:relative}
-section:not(.open) p::before{content:'';position:absolute;inset:-70px -110px;z-index:-1;background:radial-gradient(closest-side,rgba(4,24,36,.62),transparent)}
-section p{font-size:clamp(23px,2.7vw,38px);line-height:1.45;max-width:15em;margin:0;text-shadow:0 2px 26px rgba(4,22,34,.85),0 0 4px rgba(4,22,34,.5)}
-.open{height:100vh;justify-content:flex-end;padding-bottom:8vh}
+html.still{overflow:hidden}
+main{position:relative;z-index:2;pointer-events:none;height:1100vh}
+section{position:absolute;left:0;right:0;top:calc(var(--p,0)*1000vh + 50vh);transform:translateY(-50%);padding:0 clamp(22px,7vw,120px)}
+section p{font-size:clamp(23px,2.7vw,38px);line-height:1.45;max-width:15em;margin:0;overflow-wrap:anywhere;text-shadow:0 2px 26px rgba(4,12,20,.95),0 0 5px rgba(4,12,20,.7)}
+.open{top:0;height:100vh;transform:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding-bottom:8vh;opacity:0;transition:opacity 3s ease 3.4s}
+.lit .open{opacity:1}
 .open h1{font-weight:400;font-size:clamp(38px,6vw,86px);line-height:1.05;margin:0 0 10px;text-shadow:0 2px 34px rgba(4,22,34,.8)}
 .open p{font-size:clamp(17px,1.5vw,21px)}
 .open .seal{font:clamp(30px,3.4vw,48px)/1 'Ma Shan Zheng','Kaiti TC','STKaiti',serif;writing-mode:vertical-rl;background:#a5301f;color:#fdf1da;padding:12px 8px;margin:0 0 20px;text-shadow:none}
-.last{justify-content:flex-start;padding-top:42vh}
-.end{justify-content:flex-end;padding-bottom:22vh;align-items:center;text-align:center}
 .fail{position:fixed;inset:auto 0 40% 0;text-align:center;padding:0 24px;z-index:4}
 .fail[hidden]{display:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #ffc27a;outline-offset:5px}
+.ask{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px 12vh;text-align:center;transition:opacity 1.6s ease}
+.ask[hidden],.hold[hidden],.mute[hidden]{display:none}
+.ask.away{opacity:0;pointer-events:none}
+.ask label{font-size:clamp(26px,3.4vw,46px);line-height:1.3;max-width:17em;text-wrap:balance;text-shadow:0 0 30px #04090d}
+.ask input{margin:38px 0 26px;width:min(420px,84vw);padding:10px 4px;border:0;border-bottom:1px solid rgba(253,246,230,.55);border-radius:0;background:none;color:#ffd9a3;font:400 32px/1.3 'Ma Shan Zheng','Gowun Batang',Georgia,serif;text-align:center}
+.ask input::placeholder{color:rgba(253,246,230,.5);font-family:'Gowun Batang',Georgia,serif;font-size:22px}
+.ask button,.last button{min-height:48px;padding:8px 26px;border:1px solid rgba(255,194,122,.7);border-radius:2px;background:rgba(60,18,8,.55);color:#ffe3bd}
+.ask button:hover,.last button:hover{background:#8a2d1b}
+.ask p{margin:26px 0 0;font-size:15px;max-width:30em;color:rgba(253,246,230,.78)}
+.mute{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:6;min-height:44px;padding:6px 14px;border:0;background:rgba(4,12,20,.35);font-size:15px;border-radius:2px}
+.hold{position:fixed;z-index:4;width:180px;height:180px;margin:-90px 0 0 -90px;border:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,110,.0) 62%,rgba(255,205,140,.55) 66%,rgba(255,190,110,0) 72%);animation:call 3.4s ease-in-out infinite;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold.taken{background:none}
+@keyframes call{50%{transform:scale(1.12);opacity:.5}}
+.hint{position:fixed;left:0;right:0;top:15%;z-index:3;margin:0;padding:0 24px;text-align:center;font-size:clamp(21px,2.3vw,32px);opacity:0;transition:opacity .9s;pointer-events:none;text-shadow:0 2px 24px #04090d,0 0 6px #04090d}
+.hint.show{opacity:1}
+.last{position:fixed;left:0;right:0;bottom:12vh;z-index:3;text-align:center;padding:0 24px;opacity:0;transition:opacity 3.5s ease;pointer-events:none}
+.last.show{opacity:1;pointer-events:auto}
+.last p{margin:0 0 22px;font-size:clamp(24px,2.9vw,42px);line-height:1.4;text-shadow:0 2px 26px #04090d,0 0 8px #04090d,0 0 60px #04090d}
+@media (prefers-reduced-motion:reduce){.hold{animation:none}}

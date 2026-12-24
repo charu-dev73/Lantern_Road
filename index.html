@@ -10,15 +10,25 @@
 <body>
 <canvas id="world" aria-label="A moonlit garden pond with a stone bridge, a lantern-lit pavilion, lotus flowers and goldfish" role="img"></canvas>
 <div class="veil" id="veil"></div>
+<form id="ask" class="ask" hidden autocomplete="off">
+  <label for="who">Who would you walk all night to see again?</label>
+  <input id="who" type="text" maxlength="28" placeholder="A name" enterkeyhint="done" spellcheck="false">
+  <button type="submit">Light the lantern</button>
+  <p>The name stays on this page and is gone when you leave. You can also leave it empty.</p>
+</form>
 <main>
   <section class="open"><p class="seal" lang="zh-Hant" aria-hidden="true">燈路</p><h1>The Lantern Road</h1><p>Scroll slowly. Touch the water.</p></section>
-  <section><p>The road home is longer at night.</p></section>
-  <section><p>Someone has left the lamps burning.</p></section>
-  <section><p>Be still a moment.</p></section>
-  <section><p>“You’re late,” says the one I came all this way for.</p></section>
-  <section class="last"><p>The tea is still warm.</p></section>
-  <section class="end"><p>Go on, then. I’ll leave the lamps lit.</p></section>
+  <section style="--p:.135"><p>The road home is longer at night.</p></section>
+  <section style="--p:.29"><p>Someone has left the lamps burning.</p></section>
+  <section style="--p:.43"><p>Be still a moment.</p></section>
+  <section style="--p:.58"><p id="late">“You’re late,” says the one I came all this way for.</p></section>
+  <section style="--p:.715"><p>The tea is still warm.</p></section>
+  <section style="--p:.805"><p>Stay as long as you like.</p></section>
 </main>
+<p class="hint" id="hint" role="status"></p>
+<button class="hold" id="hold" type="button" aria-label="Hold the lantern, then let it go" hidden></button>
+<div class="last" id="last"><p>“Go on, then. I’ll leave the lamps lit.”</p><button id="again" type="button">Walk the road again</button></div>
+<button class="mute" id="mute" type="button" aria-pressed="true" hidden>Sound on</button>
 <p class="fail" id="fail" hidden>This place needs 3D graphics (WebGL2), and this browser has them switched off. Try the newest Chrome, Safari or Firefox.</p>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="kit.js"></script>
@@ -26,6 +36,8 @@
 <script src="garden.js"></script>
 <script src="story.js"></script>
 <script src="film.js"></script>
+<script src="sound.js"></script>
+<script src="heart.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

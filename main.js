@@ -38,7 +38,7 @@
     const flies = Array.from({ length: 34 }, () => { const s = K.glow('#d8e87a', 0.2, 0.9); s.userData = { x: (mq() > 0.5 ? 1 : -1) * (7 + mq() * 8), y: 0.6 + mq() * 2.6, z: 20 - mq() * 44, o: mq() * 6.28 }; scene.add(s); return s; });
 
     const M = new THREE.Matrix4().compose(new THREE.Vector3(px, 0.75, pz), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -0.32, 0)), new THREE.Vector3(1.12, 1.12, 1.12));
-    const boat = Story.boat(scene), friend = Story.friend(scene, M); lamps.push(boat.lamp); fires.push(boat.fire);
+    const boat = Story.boat(scene), friend = Story.friend(scene, M); lamps.push(boat.lamp); fires.push(boat.fire); const heart = Heart.make(scene, boat);
 
     const sky2 = Film.lanterns(scene, small ? 420 : 900), ember = new THREE.HemisphereLight('#ff9a50', '#3a1a0a', 0); scene.add(ember); const film = Film.make(renderer), lines = [...document.querySelectorAll('section:not(.open) p')];
     const water = Water.make(renderer, scene, camera);
@@ -50,7 +50,7 @@
     const eye = new THREE.CatmullRomCurve3([V(0.6, 2.05, 24.5), V(0.1, 1.75, 11.5), V(0.1, 1.7, -1), V(-0.7, 1.95, -9.6), V(0.4, 1.95, -13), V(3.3, 2.45, -14.9), V(-1.6, 1.75, -26.5)], false, 'centripetal');
     const look = new THREE.CatmullRomCurve3([V(0.4, 3.2, -8), V(0.4, 2.4, -10), V(3.4, 3, -21), V(-2.7, -0.7, -13.4), V(3.6, 3, -21), V(4.95, 1.72, -20.6), V(-6.5, 5.4, -62)], false, 'centripetal');
     const turn = [0, 0, 0, 0.45, 1.1, 1.89, 0.12], smooth = (a, b, x) => { const v = Math.min(1, Math.max(0, (x - a) / (b - a))); return v * v * (3 - 2 * v); };
-    const sharp = [17, 14, 19, 5.2, 9, 6.4, 45];
+    const sharp = [4.4, 14, 19, 5.2, 9, 6.4, 5];
     // The last stretch swings wide of the pavilion's corner before turning onto the lake.
     const away = new THREE.CubicBezierCurve3(V(3.3, 2.45, -14.9), V(-3, 2.2, -13.2), V(-4.5, 1.8, -18), V(-1.6, 1.75, -26.5));
     const heading = (v) => v > 5 / 6 ? 1.89 - 1.77 * smooth(0.3, 0.72, v * 6 - 5) : (() => { const i = Math.min(5, Math.floor(v * 6)), f = v * 6 - i; return turn[i] + (turn[i + 1] - turn[i]) * f * f * (3 - 2 * f); })();
@@ -68,22 +68,22 @@
     const goal = () => { const m = document.documentElement.scrollHeight - innerHeight; return m > 0 ? Math.min(1, scrollY / m) : 0; };
     function frame(t, dt) {
       K.time.value = t; const ease = 1 - Math.exp(-dt * 2.1); p += (goal() - p) * ease; sx += (mx - sx) * ease; sy += (my - sy) * ease;
-      const way = Math.min(1, p / 0.94), rock = calm ? 0 : 1; if (way > 5 / 6) away.getPoint(smooth(-0.15, 1, way * 6 - 5) * 1.0 - smooth(-0.15, 1, 0) * (6 - way * 6), camera.position); else eye.getPoint(way, camera.position); look.getPoint(way, target); friend.step(t);
+      const way = p < 0.72 ? p / 0.72 * 5 / 6 : p < 0.85 ? 5 / 6 : Math.min(1, 5 / 6 + (p - 0.85) / 0.135 / 6), rock = calm ? 0 : 1; if (way > 5 / 6) away.getPoint(smooth(-0.15, 1, way * 6 - 5) * 1.0 - smooth(-0.15, 1, 0) * (6 - way * 6), camera.position); else eye.getPoint(way, camera.position); look.getPoint(way, target); friend.step(t);
       const near = smooth(0.68, 0.835, way) * (1 - smooth(0.86, 0.96, way)), gone = smooth(0.85, 0.99, way), tall = W < H ? near : 0; camera.fov = lens - 14 * near + 4 * tall; target.x += 0.62 * tall; target.z += 0.2 * tall; camera.updateProjectionMatrix();
-      const h = heading(way), B = boat.group; B.position.set(camera.position.x, Math.sin(t * 0.9) * 0.025 * rock, camera.position.z); B.rotation.set(Math.sin(t * 0.7) * 0.012 * rock, -h, Math.sin(t * 0.55) * 0.02 * rock, 'YXZ');
-      const k = calm ? 0 : 1; camera.position.x += sx * 0.55 * k + Math.sin(t * 0.21) * 0.1 * k; camera.position.y += -sy * 0.22 * k + Math.sin(t * 0.33) * 0.05 * k; camera.lookAt(target.x + sx * 0.5 * k, target.y - sy * 0.25 * k, target.z); camera.updateMatrixWorld();
+      const h = heading(way) - (W < H ? 0.27 * smooth(0.9, 1, way) : 0), B = boat.group; B.position.set(camera.position.x, Math.sin(t * 0.9) * 0.025 * rock, camera.position.z); B.rotation.set(Math.sin(t * 0.7) * 0.012 * rock, -h, Math.sin(t * 0.55) * 0.02 * rock, 'YXZ');
+      const k = calm ? 0 : 1; camera.updateMatrixWorld(); heart.step(t, dt, camera, target, way); camera.position.x += sx * 0.55 * k + Math.sin(t * 0.21) * 0.1 * k; camera.position.y += -sy * 0.22 * k + Math.sin(t * 0.33) * 0.05 * k; camera.lookAt(target.x + sx * 0.5 * k, target.y - sy * 0.25 * k, target.z); camera.updateMatrixWorld(); boat.group.updateMatrixWorld(); heart.place(t, camera);
       sky.position.copy(camera.position); hills.position.x = camera.position.x * 0.35; fish.userData.step(t);
-      lamps.forEach((l, i) => { l.rotation.z = Math.sin(t * 0.9 + i * 1.7) * 0.075; l.rotation.x = Math.sin(t * 0.7 + i) * 0.05; }); fires.forEach((f, i) => { f.userData.b ??= f.intensity; f.intensity = f.userData.b * (0.93 + 0.05 * Math.sin(t * 7 + i * 3) + 0.04 * Math.sin(t * 13 + i)); });
+      lamps.forEach((l, i) => { l.rotation.z = Math.sin(t * 0.9 + i * 1.7) * 0.075; l.rotation.x = Math.sin(t * 0.7 + i) * 0.05; }); fires.forEach((f, i) => { f.userData.b ??= f.intensity; f.intensity = f.userData.b * (f === boat.fire ? heart.flame : 1) * (0.93 + 0.05 * Math.sin(t * 7 + i * 3) + 0.04 * Math.sin(t * 13 + i)); });
       river.forEach((o) => { const u = o.userData; o.position.set(u.x + Math.sin(t * 0.12 + u.o) * 0.9, 0.02 + Math.sin(t * 1.1 + u.o) * 0.018, u.z + Math.cos(t * 0.09 + u.o) * 0.7); [0, 1.6, 3.2, 4.4].forEach((k) => { const bx = B.position.x + Math.sin(h) * k, bz = B.position.z - Math.cos(h) * k, dx = o.position.x - bx, dz = o.position.z - bz, d = Math.hypot(dx, dz) || 1; if (d < 1.5) { o.position.x += dx / d * (1.5 - d); o.position.z += dz / d * (1.5 - d); } }); o.rotation.y = t * 0.08 + u.o; });
       mist.forEach((s) => { const u = s.userData; s.position.x = ((u.x + t * u.v + u.w) % (u.w * 2) + u.w * 2) % (u.w * 2) - u.w; });
       pd.forEach((a, i) => { const y = ((a[1] - t * a[4]) % 9 + 9) % 9; pO.position.set(a[0] + Math.sin(t * 0.5 + a[3]) * 1.1 + t * 0.05 % 4, y + 0.03, a[2] + Math.cos(t * 0.4 + a[3]) * 0.7); pO.rotation.set(t * 0.7 + a[3], t * 0.5, a[3]); pO.updateMatrix(); petals.setMatrixAt(i, pO.matrix); }); petals.instanceMatrix.needsUpdate = true;
       flies.forEach((s) => { const u = s.userData; s.position.set(u.x + Math.sin(t * 0.35 + u.o) * 1.2, u.y + Math.sin(t * 0.6 + u.o * 2) * 0.4, u.z + Math.cos(t * 0.28 + u.o) * 1.1); s.material.opacity = Math.max(0, Math.sin(t * 1.1 + u.o * 3)) * 0.9; });
-      const rise = smooth(0.8, 1, way); sky2.visible = rise > 0; sky2.material.uniforms.rise.value = Math.max(rise, 0) ; sky2.material.uniforms.from.value.set(-1.6, 0, -26.5); friend.man.visible = gone < 0.55; friend.shade.visible = gone < 0.55; ember.color.setRGB(1, 0.5, 0.2); ember.intensity = rise * 0.7;
-      const f = film.look; const fi = Math.min(5, Math.floor(way * 6)), ff = way * 6 - fi; f.focus.value = sharp[fi] + (sharp[fi + 1] - sharp[fi]) * smooth(0, 1, ff); f.lens.value = 0.72 - 0.4 * gone; f.dark.value = 1.32; film.mist.value = 1 - 0.55 * near - 0.45 * gone;
+      const rise = heart.rise; sky2.visible = rise > 0; sky2.material.uniforms.rise.value = Math.max(rise, 0) ; sky2.material.uniforms.from.value.set(-1.6, 0, -26.5); friend.man.visible = gone < 0.55; friend.shade.visible = gone < 0.55; ember.color.setRGB(1, 0.5, 0.2); ember.intensity = rise * 0.7;
+      const f = film.look; const fi = Math.min(5, Math.floor(way * 6)), ff = way * 6 - fi; f.focus.value = sharp[fi] + (sharp[fi + 1] - sharp[fi]) * smooth(0, 1, ff); f.lens.value = 0.72 - 0.4 * gone; f.dark.value = 1.32 * heart.world; if (way > 0.9 && heart.let >= 0) { const u = smooth(8, 12, t - heart.let); f.focus.value = heart.dist + (45 - heart.dist) * u; } else f.focus.value += (2.2 - f.focus.value) * smooth(0.1, 0.9, heart.h); film.mist.value = 1 - 0.55 * near - 0.45 * gone;
       lines.forEach((l) => { const b = l.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - H * 0.5) / H; l.style.opacity = Math.min(1, Math.max(0, 1.9 - d * 4.4)); });
       water.render(); film.render(scene, camera); renderer.shadowMap.autoUpdate = false;
     }
-    window.LanternRoad = { frame, jump(v) { p = v; }, stop: false };
+    window.LanternRoad = { heart, frame, jump(v) { p = v; }, stop: false };
     let then = performance.now(), T = 20, rain = 0, slow = 0, seen = 0;
     renderer.setAnimationLoop((now) => { if (window.LanternRoad.stop) return; const dt = Math.min(0.1, (now - then) / 1000); then = now; T += calm ? dt * 0.35 : dt; rain -= dt; if (rain < 0) { rain = 1.6 + Math.random() * 2.5; water.drop(camera.position.x + (Math.random() - 0.5) * 9, camera.position.z - 3 - Math.random() * 12, 0.55); } frame(T, dt); if (++seen > 40) { slow = slow * 0.96 + dt * 0.04; if (seen > 120 && slow > 0.03 && quality > 0.5) { quality -= 0.2; seen = 0; slow = 0; size(); } } if (then) document.getElementById('veil').classList.add('gone'); });
   }
