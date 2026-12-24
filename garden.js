@@ -13,7 +13,7 @@ c=mix(fogC,c,smoothstep(-.02,.07,d.y));
 vec2 u=vec2(atan(d.x,-d.z)*2.4,y*9.);float cl=smoothstep(.46,.82,f(u+vec2(time*.006,0.)+f(u*1.7)*.6))*smoothstep(.02,.12,y)*smoothstep(.62,.2,y);
 c=mix(c,mix(vec3(.030,.066,.09),vec3(.55,.50,.42),pow(m,22.)),cl*.8);
 c+=vec3(.75,.82,.80)*(pow(m,16.)*.030+pow(m,160.)*.16);
-float disc=smoothstep(.99925,.99938,m);float cr=smoothstep(.2,.8,f(d.xy*46.+3.));cr=mix(.42,1.,cr);c=mix(c,vec3(3.6,3.35,2.8)*cr,disc*(1.-cl*.5));
+float disc=smoothstep(.99815,.99835,m);float cr=smoothstep(.2,.8,f(d.xy*30.+3.));cr=mix(.42,1.,cr);c=mix(c,vec3(3.6,3.35,2.8)*cr,disc*(1.-cl*.5));
 vec2 sg=d.xy*190.;float st=step(.9955,h(floor(sg)))*smoothstep(.22,.0,length(fract(sg)-.5))*(.3+2.2*pow(h(floor(sg)+9.),4.))*smoothstep(.25,.6,y)*(1.-cl);c+=st*(.35+.35*sin(time*1.3+h(floor(d.xy*230.))*900.));
 gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
@@ -36,7 +36,7 @@ G.mountains = () => {
       for (let k = 0; k < 5; k++) { const v = k / 4; pos.push(x, -1 + (h + 1) * v, 0); const a = low.clone().lerp(top, Math.pow(v, 1.15) * 0.95); c.push(a.r, a.g, a.b); if (i < S && k < 4) { const o = i * 5 + k; idx.push(o, o + 5, o + 1, o + 1, o + 5, o + 6); } }
     }
     const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); b.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); b.setIndex(idx);
-    const m = new THREE.Mesh(b, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide })); m.position.z = z; g.add(m);
+    const m = new THREE.Mesh(b, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide })); m.position.z = z; g.add(m); World.rock(m, li); if (li === 0) G.ridge = (x) => pos[(Math.max(0, Math.min(S, Math.round((x / W + 0.5) * S))) * 5 + 4) * 3 + 1];
   });
   return g;
 };

@@ -13,6 +13,7 @@
     // A low zigzag walkway to the pavilion: the turns were meant to slow you down.
     { const b = new K.Batch(), pts = [[17, -18], [14.4, -18], [14.4, -20.4], [11.6, -20.4], [11.6, -21.6], [9, -21.6]], box = new THREE.BoxGeometry(1, 1, 1); for (let i = 0; i < pts.length - 1; i++) { const [x, z] = pts[i], [u, w] = pts[i + 1], l = Math.hypot(u - x, w - z), a = Math.atan2(-(w - z), u - x); b.add(box, '#7c6550', (x + u) / 2, 0.72, (z + w) / 2, 0, a, 0, l + 1.1, 0.12, 1.3); [-1, 1].forEach((s) => { b.add(box, '#7a2f22', (x + u) / 2 + Math.sin(a) * 0.6 * s, 1.35, (z + w) / 2 + Math.cos(a) * 0.6 * s, 0, a, 0, l + 0.6, 0.07, 0.07); for (let k = 0; k <= l; k += 0.7) b.add(box, '#7a2f22', x + (u - x) * k / l + Math.sin(a) * 0.6 * s, 0.2, z + (w - z) * k / l + Math.cos(a) * 0.6 * s, 0, a, 0, 0.08, 2.3, 0.08); }); } scene.add(b.mesh()); }
     G.willow(scene, -14.2, 13.5, 9.5, 5); G.willow(scene, 14.6, 8.5, 8.6, 15); G.willow(scene, -13.8, -13.5, 9, 25); G.willow(scene, 17.5, -13, 8, 35); G.bamboo(scene);
+    World.blossom(scene, [[-1, 18.5, 9.5, 41, 1.15], [1, 13.5, 10, 52, 1.2], [-1, 8.5, 12.5, 63, 1.55], [1, 0.8, 8.5, 74, 1.05], [-1, -7.5, 8.5, 85, 1.1], [1, -14.5, 9, 96, 0.9]]); World.reeds(scene); World.afloat(scene); World.village(hills, G.ridge);
     const lotus = G.lotus(scene), fish = G.fish(scene), river = G.riverLanterns(scene);
 
     // Lanterns: pavilion corners, bridge, and one on each near willow.
@@ -33,7 +34,7 @@
     for (let i = 0; i < 20; i++) { const far = true, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: K.mistTex, color: far ? '#2f525c' : '#6f9ca8', transparent: true, opacity: far ? 0.32 : 0, depthWrite: false, fog: false })); s.userData = { x: (mq() - 0.5) * (far ? 130 : 34), v: 0.12 + mq() * 0.25, w: far ? 75 : 24 }; s.position.set(s.userData.x, far ? 2 + mq() * 9 : 0.7 + mq() * 0.6, far ? -36 - mq() * 50 : 6 - mq() * 34); const k = far ? 30 + mq() * 26 : 11 + mq() * 8; s.scale.set(k, k * 0.42, 1); scene.add(s); mist.push(s); }
 
     // Lotus petals on the air, and fireflies.
-    const fall = 70, pg = new THREE.PlaneGeometry(0.13, 0.2, 2, 3), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) { const v = pp.getY(i) / 0.1; pp.setX(i, pp.getX(i) * (1 - 0.72 * v * v)); pp.setZ(i, 0.04 * v * v); }
+    const fall = 170, pg = new THREE.PlaneGeometry(0.13, 0.2, 2, 3), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) { const v = pp.getY(i) / 0.1; pp.setX(i, pp.getX(i) * (1 - 0.72 * v * v)); pp.setZ(i, 0.04 * v * v); }
     const petals = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ color: '#f7a9ba', emissive: '#c9607c', emissiveIntensity: 0.35, side: THREE.DoubleSide }), fall), pd = Array.from({ length: fall }, () => [(mq() - 0.5) * 26, mq() * 9, 24 - mq() * 50, mq() * 6.28, 0.16 + mq() * 0.2]), pO = new THREE.Object3D(); petals.frustumCulled = false; scene.add(petals);
     const flies = Array.from({ length: 34 }, () => { const s = K.glow('#d8e87a', 0.2, 0.9); s.userData = { x: (mq() > 0.5 ? 1 : -1) * (7 + mq() * 8), y: 0.6 + mq() * 2.6, z: 20 - mq() * 44, o: mq() * 6.28 }; scene.add(s); return s; });
 
