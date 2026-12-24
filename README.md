@@ -1,43 +1,32 @@
 # The Lantern Road
 
-**[Walk the road](https://charu-dev73.github.io/Lantern_Road/)** (headphones on, full screen, scroll slowly)
+An interactive 3D story that runs in the browser, set in a moonlit garden inspired by Chinese fantasy.
 
-[![A stone bridge over a moonlit pond, with two glowing figures sharing an umbrella](preview.jpg)](https://charu-dev73.github.io/Lantern_Road/)
+**Live site:** https://charu-dev73.github.io/Lantern_Road/
 
-> Who would you walk all night to see again?
+## Overview
 
-A small interactive story that runs in the browser. You write a name on a lantern, and a boat carries you through a moonlit garden to someone who has been waiting for you.
+The visitor writes a name on a lantern and travels by boat through a water garden to a pavilion where someone is waiting. Scrolling controls the journey, and the final scene is interactive.
 
-It takes a few minutes. The name you type is never saved or sent anywhere, and it is gone when you close the page.
+The name is never saved or sent anywhere. It is gone when the page is closed.
 
-## Things to notice
+## Features
 
-- Touch the water.
-- Look up at the bridge.
-- Count the teacups. Then look at them again.
-- Someone at the pavilion is missing something that everything else has.
+- Real-time water with reflections, depth, and ripples that respond to the cursor
+- Scroll-controlled camera with depth of field, volumetric mist, and film-style colour grading
+- Scenery and characters generated entirely in code, with no 3D model files
+- Original music that responds to the story, with a mute control
+- Layouts for desktop and mobile, with automatic quality adjustment on slower devices
 
-## The world
+## Built with
 
-The garden is inspired by Song dynasty China (960–1279): a stone arch bridge, a pavilion with stacked wooden *dougong* brackets, lotus, and goldfish instead of koi, because the koi we know today were bred later, in Japan. The rest is fantasy.
+- HTML, CSS, and JavaScript
+- [three.js](https://threejs.org) and custom GLSL shaders
+- Web Audio API
 
-## How it works
+There is no build step.
 
-It is plain HTML, CSS and JavaScript with [three.js](https://threejs.org), and no build step. There are no 3D model files: every object is generated in code.
-
-| File | What it does |
-| --- | --- |
-| `water.js` | Reflections, depth and ripples |
-| `garden.js` | The bridge, pavilion, plants, fish and sky |
-| `film.js` | Mist, moonlight, focus, colour and the ending |
-| `story.js` | The boat and the person who is waiting |
-| `memories.js` | The figures made of light |
-| `heart.js` | The name and the lantern |
-| `sound.js` | Music and water |
-| `main.js` | The journey itself |
-| `kit.js` | Shared helpers |
-
-To run it on your own computer:
+## Run locally
 
 ```bash
 git clone https://github.com/charu-dev73/Lantern_Road.git
@@ -45,10 +34,22 @@ cd Lantern_Road
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. Opening `index.html` directly also works, but the music won't play.
+Open http://localhost:8000 in a browser that supports WebGL2.
 
-It needs a browser with WebGL2. It is graphics-heavy, so it lowers its own quality on slower devices.
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `main.js` | Scene setup, camera path, and render loop |
+| `water.js` | Water shader, reflections, and ripples |
+| `garden.js` | Architecture, plants, fish, and sky |
+| `story.js` | Boat and pavilion character |
+| `memories.js` | Animated light figures |
+| `heart.js` | Name input and lantern interaction |
+| `film.js` | Post-processing and sky lanterns |
+| `sound.js` | Music and ambient audio |
+| `kit.js` | Shared helpers |
 
 ## Credits
 
-The melody is original, played on free instrument recordings. See [CREDITS.md](CREDITS.md).
+The music is an original composition using recorded instrument samples. See [CREDITS.md](CREDITS.md) for licences.
