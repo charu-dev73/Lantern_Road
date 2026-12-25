@@ -64,7 +64,7 @@ float d=n(u*vec2(26.,30.)+vec2(0.,-time*.7))*.65+n(u*90.+time*.3)*.35,s=smoothst
       // 1. Two children race over the water, one with a lantern, one trying to catch her.
       const near = lit && way > 0.012 && way < 0.1; if (!near) run = -1; else run = run < 0 ? 0 : run + dt; const loop = run < 0 ? -1 : (run % 11.5) / 8.2;
       if (loop >= 0 && loop <= 1) { const x = -7.6 + 14.4 * loop, z = camera.position.z - 10.5 - 2.6 * loop; kids.m.position.set(x, 1.13, z); kids.m.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) * 0.8; kids.show(bell(0, 0.1, 0.84, 1, loop) * (1 - smooth(0.072, 0.1, way)), t * 8.6); foot -= dt; if (foot < 0) { foot = 0.36; water.drop(x + (Math.random() < 0.5 ? 0.8 : -0.9), z + 0.1, 0.75); } } else kids.show(0);
-      once('kids', loop > 0.04); if (way < 0.005 && !lit) for (const k in heard) delete heard[k];
+      once('kids', loop > 0.04); if (way < 0.005) for (const k in heard) delete heard[k];
       // 2. Grown, crossing the bridge under one umbrella.
       const b = lit ? bell(0.07, 0.1, 0.15, 0.185, way) : 0, bx = -2.3 + 3.6 * smooth(0.06, 0.19, way) + Math.sin(t * 0.09) * 0.25; pair.m.position.set(bx, deck(bx) + 1.62, -1.05); pair.m.rotation.y = Math.atan2(camera.position.x - bx, camera.position.z + 1.05) * 0.7; pair.show(b, t * 1.5); once('bridge', b > 0.3);
       // 3. Two reflections beside the boat. Then one.

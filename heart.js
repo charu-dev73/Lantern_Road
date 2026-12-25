@@ -26,7 +26,9 @@ Heart.make = (scene, boat) => {
   history.scrollRestoration = 'manual'; scrollTo(0, 0); root.classList.add('still'); ask.hidden = false; mute.hidden = false; last.inert = true;
 
   me.step = (t, dt, camera, target, way) => {
-    me.now = t; const on = me.lit < 0 ? 0 : t - me.lit, flick = on < 1.6 ? 0.75 + 0.25 * Math.sin(on * 31) * Math.sin(on * 17) : 1, flame = me.lit < 0 ? 0 : smooth(0, 1.5, on) * flick;
+    me.now = t; sound.hush(me.let >= 0 ? 0 : smooth(0.6, 0.8, way) * (1 - smooth(0.88, 0.97, way)));
+    // Beside them, in the quiet, their melody plays once on its own.
+    if (way > 0.815 && way < 0.9 && me.lit >= 0 && !me.met) { me.met = true; sound.memory(); } if (way < 0.4) me.met = false; const on = me.lit < 0 ? 0 : t - me.lit, flick = on < 1.6 ? 0.75 + 0.25 * Math.sin(on * 31) * Math.sin(on * 17) : 1, flame = me.lit < 0 ? 0 : smooth(0, 1.5, on) * flick;
     me.world = me.lit < 0 ? 0.3 : 0.3 + 0.7 * smooth(1.3, 5.5, on);
     const end = way > 0.985 && me.let < 0; hold.hidden = !end;
     me.h = me.let >= 0 ? 1 : Math.max(0, Math.min(1, me.h + (me.held || me.auto ? dt / 1.7 : -dt / 0.9))); if (me.auto && me.h >= 1) { me.auto = false; me.go(); }
