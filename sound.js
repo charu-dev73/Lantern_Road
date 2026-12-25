@@ -22,6 +22,8 @@ Sound.make = () => {
     hush(v) { if (!ctx || Math.abs(v - hushed) < 0.01) return; hushed = v; const t = ctx.currentTime; calm.gain.setTargetAtTime(1 - 0.74 * v, t, 0.9); veil.frequency.setTargetAtTime(16000 * Math.pow(0.075, v), t, 0.9); still.gain.setTargetAtTime(1 - 0.72 * v, t, 0.9); },
     // A four-note phrase that belongs to the person you are walking to. It answers every memory.
     async memory() { if (!ctx) return; const b = await ready.motif; if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = 0.75; s.connect(g).connect(master); s.start(ctx.currentTime + 0.4); ramp(music, 0.4, 0.8); clearTimeout(this.duck); this.duck = setTimeout(() => ramp(music, 1, 3), 5200); },
+    // Each lantern you wake plays the next note of their melody.
+    async note(i) { if (!ctx) return; const b = await ready.motif; if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + 0.02; s.buffer = b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.7, t + 0.015); g.gain.setTargetAtTime(0, t + 0.55, 0.35); s.connect(g).connect(master); s.start(t, [0.04, 0.84, 1.59, 2.54][i]); s.stop(t + 3); },
     // Letting go: the music leaves with the lantern. Only water stays.
     release() { if (!ctx) return; play.turn = null; stop(2.2); ramp(water, 0.6, 3); },
     // Then everyone else's lanterns.

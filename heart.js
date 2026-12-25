@@ -36,7 +36,7 @@ Heart.make = (scene, boat) => {
     hint.textContent = !end ? '' : me.h > 0.93 ? 'Let go when you’re ready.' : me.h > 0.05 ? 'Hold on.' : 'Press and hold the lantern.'; hint.classList.toggle('show', end);
     me.follow = 0; me.rise = 0;
     if (free) {
-      if (me.let >= 0) { const r = t - me.let, s = r * smooth(-1.5, 5, r), y = 9.2 * (1 - Math.exp(-s / 7.5)), z = 25 * (1 - Math.exp(-s / 14)); wish.position.set(gone.x + Math.sin(r * 0.42) * 0.14 * Math.min(3, r) + 1.2 * (1 - Math.exp(-s / 12)), gone.y + y + Math.sin(r * 0.5) * 0.06, gone.z - z); wish.scale.setScalar(0.54 + 0.9 * (1 - Math.exp(-s / 14))); wsilk.color.setScalar(1.15 + 0.25 * smooth(0, 2, r)); me.follow = smooth(0.3, 2.6, r) * (1 - smooth(8.5, 13.5, r)); me.rise = Math.min(1, Math.max(0, (r - 8) / 15)); me.world *= 1 - 0.4 * smooth(0, 3, r) * (1 - smooth(8, 13, r)); if (r > 8 && !me.answered) { me.answered = true; sound.answer(); } if (r > 15 && last.inert) { last.inert = false; last.classList.add('show'); } if (r > 19) root.classList.remove('still'); }
+      if (me.let >= 0) { const r = t - me.let, s = r * smooth(-1.5, 5, r), y = 9.2 * (1 - Math.exp(-s / 7.5)), z = 25 * (1 - Math.exp(-s / 14)); wish.position.set(gone.x + Math.sin(r * 0.42) * 0.14 * Math.min(3, r) + 1.2 * (1 - Math.exp(-s / 12)), gone.y + y + Math.sin(r * 0.5) * 0.06, gone.z - z); wish.scale.setScalar(0.54 + 0.9 * (1 - Math.exp(-s / 14))); wsilk.color.setScalar(1.15 + 0.25 * smooth(0, 2, r)); me.follow = smooth(0.3, 2.6, r) * (1 - smooth(8.5, 13.5, r)); me.rise = Math.min(1, Math.max(0, (r - 8) / 15)); me.world *= 1 - 0.4 * smooth(0, 3, r) * (1 - smooth(8, 13, r)); if (r > 8 && !me.answered) { me.answered = true; sound.answer(); } if (r > 48 && last.inert) { last.inert = false; last.classList.add('show'); } if (r > 19) root.classList.remove('still'); }
       wish.rotation.z = Math.sin(t * 0.8) * 0.045; target.lerp(wish.position, me.follow * 0.86);
     }
     last.style.visibility = way > 0.95 ? '' : 'hidden';
@@ -48,7 +48,7 @@ Heart.make = (scene, boat) => {
     if (wish.visible && me.let < 0) { to.copy(camera.position).addScaledVector(dir, 2.15); to.y -= 0.1; const e = smooth(0, 1, me.h); wish.position.lerpVectors(from, to, e); wish.position.y += Math.sin(e * 3.14) * 0.12 + Math.sin(t * 1.3) * 0.012 * e; wish.scale.setScalar(0.34 + 0.2 * e); wsilk.color.setScalar(1 + 0.12 * e); }
     wish.rotation.y = Math.atan2(camera.position.x - wish.position.x, camera.position.z - wish.position.z); me.dist = wish.position.distanceTo(camera.position);
   };
-  me.chime = () => sound.memory();
+  me.chime = () => sound.memory(); me.note = (i) => sound.note(i);
   me.lights = (list, camera) => { if (wish.visible) { const p = wish.position; list.push([p.x, p.y, p.z, 0.9, p.distanceToSquared(camera.position)]); } };
   return me;
 };
